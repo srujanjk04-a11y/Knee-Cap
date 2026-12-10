@@ -2,15 +2,11 @@
 // The knee cap uses Classic Bluetooth (serial), read through the Web Serial API.
 import { parseLine } from './parse.js';
 
-const SERIAL_PORT_PROFILE = '00001101-0000-1000-8000-00805f9b34fb';
-
 export const bluetoothSupported = () => typeof navigator !== 'undefined' && !!navigator.serial;
 
 export async function connectBluetooth(onMessage, onDisconnect) {
-  // Lists paired Bluetooth serial devices only.
-  const port = await navigator.serial.requestPort({
-    filters: [{ bluetoothServiceClassId: SERIAL_PORT_PROFILE }],
-  });
+  // No filter: some phones do not report the serial profile, which leaves the list empty.
+  const port = await navigator.serial.requestPort();
   await port.open({ baudRate: 115200 });
   const reader = port.readable.getReader();
 
